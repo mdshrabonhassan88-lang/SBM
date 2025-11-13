@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ｂɪɢ ͟͞͞ʙᴅᴛ ͟͞͞ᴏꜰꜰɪᴄɪᴀʟ</title>
+
+    <!-- Import Stylish Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* Floating Logo - Very Small - NOW AT TOP LEFT CORNER */
+        #floating-logo {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #0099ff, #0066cc);
+            border-radius: 50%;
+            box-shadow: 0 0 8px #0099ff, 0 0 12px #0066cc;
+            z-index: 10000;
+            cursor: move;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: 1.5px solid #00ccff;
+            user-select: none;
+        }
+        
+        #floating-logo:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px #00ccff, 0 0 15px #0099ff;
+        }
+        
+        .logo-text {
+            color: white;
+            font-weight: bold;
+            font-size: 7px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            text-shadow: 0 0 3px #0066cc;
+        }
+        
+        /* Floating App Container - Very Small */
+        #floating-app {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 220px;
+            height: auto;
+            background: rgba(10, 20, 40, 0.98);
+            border-radius: 5px;
+            box-shadow: 0 0 10px #0099ff, 0 0 15px #0066cc;
+            border: 1px solid #0099ff;
+            z-index: 9999;
+            display: none;
+            overflow: hidden;
+            user-select: none;
+        }
+        
+        /* App Header (for dragging) */
+        .app-header {
+            background: rgba(0, 153, 255, 0.25);
+            padding: 5px 8px;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #0099ff;
+        }
+        
+        .app-title {
+            font-size: 10px;
+            color: #00ccff;
+            font-weight: bold;
+            text-shadow: 0 0 4px #0099ff;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .app-controls {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .app-control-btn {
+            background: none;
+            border: none;
+            color: #00ccff;
+            cursor: pointer;
+            font-size: 10px;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2px;
+            transition: 0.2s;
+        }
+        
+        .app-control-btn:hover {
+            background: rgba(0, 153, 255, 0.3);
+        }
+        
+        /* App Content */
+        .app-content {
+            padding: 8px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        
+        /* Compact styles for the app */
+        body {
+            background-color: #0a0a0a;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #0a1a2a, #1a0a2a);
+        }
+
+        .container {
+            width: 100%;
+            padding: 8px;
+            background: rgba(10, 20, 40, 0.95);
+            border-radius: 4px;
+            box-shadow: 0 0 8px #0099ff, 0 0 12px #0066cc;
+            border: 1px solid #0099ff;
+        }
+
+        h1 {
+            font-size: 12px;
+            color: #00ccff;
+            font-weight: bold;
+            text-shadow: 0 0 4px #0099ff, 0 0 8px #0066cc;
+            margin-bottom: 2px;
+        }
+
+        .subtitle {
+            font-size: 8px;
+            color: #00ccff;
+            text-shadow: 0 0 2px #0066cc;
+            margin-bottom: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 4px;
+            margin: 4px 0;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        input {
+            width: 100%;
+            padding: 4px;
+            border: 1px solid #0099ff;
+            border-radius: 2px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            text-align: center;
+            font-size: 9px;
+            box-shadow: 0 0 4px #0099ff;
+        }
+
+        button {
+            padding: 4px;
+            border: none;
+            border-radius: 2px;
+            background: linear-gradient(to bottom, #0099ff, #0066cc);
+            color: white;
+            font-size: 9px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 4px #0099ff;
+            transition: 0.3s;
+            margin-top: 4px;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .paste-btn {
+            background: linear-gradient(to bottom, #00cc66, #00994d);
+            box-shadow: 0 0 4px #00cc66;
+            font-size: 7px;
+            padding: 4px 6px;
+            white-space: nowrap;
+        }
+
+        .paste-btn:hover {
+            background: linear-gradient(to bottom, #00ff80, #00cc66);
+            box-shadow: 0 0 6px #00cc66;
+        }
+
+        button:hover {
+            background: linear-gradient(to bottom, #00ccff, #0099ff);
+            box-shadow: 0 0 6px #0099ff;
+        }
+
+        .error {
+            color: #ff3333;
+            margin-top: 4px;
+            display: none;
+            text-shadow: 0 0 2px #ff0000;
+            font-size: 7px;
+        }
+
+        .success {
+            color: #00ff00;
+            margin-top: 4px;
+            display: none;
+            text-shadow: 0 0 2px #00ff00;
+            font-size: 7px;
+        }
+
+        /* Hide prediction system initially */
+        #prediction-page {
+            display: none;
+        }
+
+        .box {
+            display: inline-block;
+            padding: 2px 4px;
+            font-size: 8px;
+            font-weight: bold;
+            margin: 2px;
+            border-radius: 2px;
+            border: 1px solid #0099ff;
+            text-shadow: 0 0 4px #0099ff;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .period-box { color: #00ccff; }
+        .big { color: #00ff99; }
+        .small { color: #ff6699; }
+        .number-box { color: #66ff66; }
+
+        .predict-btn {
+            padding: 4px 6px;
+            font-size: 8px;
+            background: linear-gradient(to bottom, #00ccff, #0099ff);
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-top: 6px;
+            border-radius: 2px;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 0 4px #0099ff;
+        }
+
+        .predict-btn:hover {
+            background: linear-gradient(to bottom, #00ffff, #00ccff);
+            transform: scale(1.05);
+            box-shadow: 0 0 6px #00ccff;
+        }
+
+        #live-result {
+            font-size: 7px;
+            font-weight: bold;
+            color: #00ccff;
+            margin-top: 4px;
+            text-shadow: 0 0 2px #0099ff;
+        }
+        
+        .telegram-btn {
+            background: linear-gradient(to bottom, #0088cc, #006699);
+            box-shadow: 0 0 4px #0088cc;
+            color: white;
+        }
+        
+        .telegram-btn:hover {
+            background: linear-gradient(to bottom, #00aaff, #0088cc);
+            box-shadow: 0 0 6px #0088cc;
+        }
+
+        .amar-duar-btn {
+            background: linear-gradient(to bottom, #00cc66, #00994d);
+            box-shadow: 0 0 4px #00cc66;
+            margin-top: 4px;
+            color: white;
+        }
+
+        .amar-duar-btn:hover {
+            background: linear-gradient(to bottom, #00ff80, #00cc66);
+            box-shadow: 0 0 6px #00cc66;
+        }
+
+        .key-info {
+            margin-top: 4px;
+            padding: 4px;
+            background: rgba(0, 153, 255, 0.1);
+            border-radius: 2px;
+            border: 1px solid #0099ff;
+            font-size: 6px;
+        }
+
+        .key-info div {
+            margin: 2px 0;
+        }
+        
+        /* Iframe for Amar Club */
+        #amar-club-frame {
+            width: 100%;
+            height: 100vh;
+            border: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        /* Overlay to dim background when app is open */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9998;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Overlay for when app is open -->
+    <div id="overlay"></div>
+
+    <!-- Floating Logo - Very Small - NOW AT TOP LEFT CORNER -->
+    <div id="floating-logo">
+        <div class="logo-text">SBM</div>
+    </div>
+
+    <!-- Floating App - Very Small -->
+    <div id="floating-app">
+        <div class="app-header" id="app-header">
+            <div class="app-title">Ｂɪɢ ͟͞͞ʙᴅᴛ ͟͞͞ᴏꜰꜰɪᴄɪᴀʟ</div>
+            <div class="app-controls">
+                <button class="app-control-btn" id="minimize-btn">−</button>
+            </div>
+        </div>
+        <div class="app-content">
+            <!-- LOGIN PAGE -->
+            <div id="login-box" class="container">
+                <h1>Ｂɪɢ ͟͞͞ʙᴅᴛ ͟͞͞ᴏꜰꜰɪᴄɪᴀʟ</h1>
+                <div class="subtitle">WIN GO 1M VIP MOD</div>
+                
+                <div class="input-group">
+                    <input type="password" id="password" placeholder="Access Key">
+                    <button class="paste-btn" onclick="pasteKey()">Paste</button>
+                </div>
+                
+                <button class="full-width" onclick="checkLogin()">Unlock</button>
+                <button class="telegram-btn full-width" onclick="joinTelegram()">Join Telegram</button>
+                
+                <button class="amar-duar-btn full-width" onclick="openAmarClub()">Amar Club</button>
+                
+                <p class="error" id="error-message">Wrong Key! Try Again.</p>
+                <p class="success" id="success-message">Login Successful!</p>
+            </div>
+
+            <!-- PREDICTION SYSTEM (HIDDEN INITIALLY) -->
+            <div id="prediction-page" class="container">
+                <h1>Ｂɪɢ ͟͞͞ʙᴅᴛ ͟͞͞ᴏꜰꜰɪᴄɪᴀʟ</h1>
+                <div class="subtitle">WIN GO 1M VIP MOD</div>
+                
+                <!-- Key Information -->
+                <div class="key-info" id="keyInfo">
+                    <div>Plan: <span id="keyPlan">--</span></div>
+                    <div>Status: <span id="keyStatus">--</span></div>
+                </div>
+                
+                <p id="result" class="result">PERIOD: <span class="box period-box">--</span></p>
+                <p id="signal" class="signal">SIGNAL: <span class="box">--</span></p>
+                <p id="prediction" class="prediction">NUMBERS: <span class="box number-box">--/--</span></p>
+                <p id="live-result">LIVE UPDATING...</p>
+                <button class="predict-btn full-width" onclick="fetchPrediction()">Predict</button>
+                
+                <button class="telegram-btn full-width" onclick="joinTelegram()">Join Telegram</button>
+                <button class="amar-duar-btn full-width" onclick="openAmarClub()">Amar Club</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Iframe for Amar Club page -->
+    <iframe 
+        id="amar-club-frame" 
+        src="https://amarclub.net/#/register?invitationCode=273611251854" 
+        style="width: 100%; height: 100vh; border: none;">
+    </iframe>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQccirnzUUNVlCZsvjANT4Me6zapeHibs",
+            authDomain: "hgzy-71317.firebaseapp.com",
+            databaseURL: "https://hgzy-71317-default-rtdb.firebaseio.com",
+            projectId: "hgzy-71317",
+            storageBucket: "hgzy-71317.firebasestorage.app",
+            messagingSenderId: "29880285423",
+            appId: "1:29880285423:web:3e1a5a5a535cb09d05831a"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Reference to accessKeys collection (same as admin panel)
+        const accessKeysRef = db.collection('accessKeys');
+
+        // Track current key information
+        let currentKey = null;
+        let currentKeyData = null;
+
+        // Floating app functionality
+        const floatingLogo = document.getElementById('floating-logo');
+        const floatingApp = document.getElementById('floating-app');
+        const minimizeBtn = document.getElementById('minimize-btn');
+        const appHeader = document.getElementById('app-header');
+        const overlay = document.getElementById('overlay');
+
+        // Floating logo click
+        floatingLogo.addEventListener('click', function() {
+            floatingApp.style.display = 'block';
+            overlay.style.display = 'block';
+            
+            // Position the app in the center of the screen
+            floatingApp.style.top = '50%';
+            floatingApp.style.left = '50%';
+            floatingApp.style.transform = 'translate(-50%, -50%)';
+            floatingApp.style.right = 'auto';
+        });
+
+        // Minimize button click - goes back to logo
+        minimizeBtn.addEventListener('click', function() {
+            floatingApp.style.display = 'none';
+            overlay.style.display = 'none';
+        });
+
+        // Close app when clicking on overlay
+        overlay.addEventListener('click', function() {
+            floatingApp.style.display = 'none';
+            overlay.style.display = 'none';
+        });
+
+        // Make the logo draggable
+        let logoPos1 = 0, logoPos2 = 0, logoPos3 = 0, logoPos4 = 0;
+        let isLogoDragging = false;
+
+        floatingLogo.addEventListener('mousedown', dragLogoMouseDown);
+        
+        function dragLogoMouseDown(e) {
+            e.preventDefault();
+            // Get the mouse cursor position at startup
+            logoPos3 = e.clientX;
+            logoPos4 = e.clientY;
+            isLogoDragging = true;
+            
+            document.addEventListener('mouseup', closeLogoDragElement);
+            document.addEventListener('mousemove', elementLogoDrag);
+            
+            // Bring to front
+            floatingLogo.style.zIndex = 10000;
+            floatingApp.style.zIndex = 9999;
+        }
+
+        function elementLogoDrag(e) {
+            if (!isLogoDragging) return;
+            e.preventDefault();
+            
+            // Calculate the new cursor position
+            logoPos1 = logoPos3 - e.clientX;
+            logoPos2 = logoPos4 - e.clientY;
+            logoPos3 = e.clientX;
+            logoPos4 = e.clientY;
+            
+            // Set the element's new position
+            floatingLogo.style.top = (floatingLogo.offsetTop - logoPos2) + "px";
+            floatingLogo.style.left = (floatingLogo.offsetLeft - logoPos1) + "px";
+            floatingLogo.style.right = "auto";
+        }
+
+        function closeLogoDragElement() {
+            // Stop moving when mouse button is released
+            isLogoDragging = false;
+            document.removeEventListener('mouseup', closeLogoDragElement);
+            document.removeEventListener('mousemove', elementLogoDrag);
+        }
+
+        // Make the app draggable
+        let appPos1 = 0, appPos2 = 0, appPos3 = 0, appPos4 = 0;
+        let isAppDragging = false;
+
+        appHeader.addEventListener('mousedown', dragAppMouseDown);
+        
+        function dragAppMouseDown(e) {
+            e.preventDefault();
+            // Get the mouse cursor position at startup
+            appPos3 = e.clientX;
+            appPos4 = e.clientY;
+            isAppDragging = true;
+            
+            document.addEventListener('mouseup', closeAppDragElement);
+            document.addEventListener('mousemove', elementAppDrag);
+            
+            // Bring to front
+            floatingApp.style.zIndex = 10000;
+            floatingLogo.style.zIndex = 9999;
+        }
+
+        function elementAppDrag(e) {
+            if (!isAppDragging) return;
+            e.preventDefault();
+            
+            // Calculate the new cursor position
+            appPos1 = appPos3 - e.clientX;
+            appPos2 = appPos4 - e.clientY;
+            appPos3 = e.clientX;
+            appPos4 = e.clientY;
+            
+            // Set the element's new position
+            floatingApp.style.top = (floatingApp.offsetTop - appPos2) + "px";
+            floatingApp.style.left = (floatingApp.offsetLeft - appPos1) + "px";
+            floatingApp.style.right = "auto";
+            floatingApp.style.transform = "none";
+        }
+
+        function closeAppDragElement() {
+            // Stop moving when mouse button is released
+            isAppDragging = false;
+            document.removeEventListener('mouseup', closeAppDragElement);
+            document.removeEventListener('mousemove', elementAppDrag);
+        }
+
+        // Paste key function
+        async function pasteKey() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById("password").value = text;
+            } catch (err) {
+                console.error('Failed to read clipboard contents: ', err);
+                // Fallback for browsers that don't support clipboard API
+                document.getElementById("password").focus();
+                document.execCommand('paste');
+            }
+        }
+
+        async function checkLogin() {
+            const enteredKey = document.getElementById("password").value.trim().toUpperCase();
+            const errorMessage = document.getElementById("error-message");
+            const successMessage = document.getElementById("success-message");
+            
+            // Hide previous messages
+            errorMessage.style.display = "none";
+            successMessage.style.display = "none";
+            
+            if (!enteredKey) {
+                errorMessage.textContent = "Please enter a key!";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            try {
+                // Query Firestore for the key in accessKeys collection
+                const keyDoc = await accessKeysRef.doc(enteredKey).get();
+                
+                if (!keyDoc.exists) {
+                    errorMessage.textContent = "Invalid key!";
+                    errorMessage.style.display = "block";
+                    return;
+                }
+
+                const keyData = keyDoc.data();
+                currentKey = enteredKey;
+                currentKeyData = keyData;
+
+                // Check if key is active
+                if (!keyData.isActive) {
+                    errorMessage.textContent = "Key is deactivated!";
+                    errorMessage.style.display = "block";
+                    return;
+                }
+
+                // Check if key is expired
+                if (keyData.expiresAt) {
+                    const expiresAt = keyData.expiresAt.toDate();
+                    const now = new Date();
+                    
+                    if (now > expiresAt) {
+                        errorMessage.textContent = "Key has expired!";
+                        errorMessage.style.display = "block";
+                        return;
+                    }
+                }
+
+                // Check usage limit
+                if (keyData.usageCount >= keyData.usageLimit) {
+                    errorMessage.textContent = "Key usage limit reached!";
+                    errorMessage.style.display = "block";
+                    return;
+                }
+
+                // Update usage count
+                await accessKeysRef.doc(enteredKey).update({
+                    usageCount: firebase.firestore.FieldValue.increment(1),
+                    lastUsed: new Date()
+                });
+
+                // Show success message
+                successMessage.textContent = "Login successful!";
+                successMessage.style.display = "block";
+
+                // Switch to prediction page after a short delay
+                setTimeout(() => {
+                    document.getElementById("login-box").style.display = "none";
+                    document.getElementById("prediction-page").style.display = "block";
+                    
+                    // Update key information display
+                    document.getElementById("keyPlan").textContent = keyData.plan || "Basic";
+                    document.getElementById("keyStatus").textContent = "Active";
+                    
+                    // Start prediction
+                    fetchPrediction();
+                }, 1000);
+
+            } catch (error) {
+                console.error("Error checking key:", error);
+                errorMessage.textContent = "Error validating key. Please try again.";
+                errorMessage.style.display = "block";
+            }
+        }
+
+        const API_URL = 'https://api.bdg88zf.com/api/webapi/GetGameIssue';
+        const REQUEST_DATA = {
+            typeId: 1,
+            language: 0,
+            random: "e7fe6c090da2495ab8290dac551ef1ed",
+            signature: "1F390E2B2D8A55D693E57FD905AE73A7",
+            timestamp: 1723726679
+        };
+
+        let periodResults = {};
+
+        function fetchPrediction() {
+            fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json;charset=UTF-8"
+                },
+                body: JSON.stringify(REQUEST_DATA)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.data) {
+                    let issueNumber = data.data.issueNumber || "Unknown";
+
+                    if (!periodResults[issueNumber]) {
+                        let num1 = Math.floor(Math.random() * 10);
+                        let num2 = (num1 + 3) % 10;
+
+                        let sumDigits = issueNumber.split('').reduce((acc, num) => acc + parseInt(num), 0);
+                        let bigSmallPrediction = sumDigits % 2 === 0 ? "Big" : "Small";
+
+                        periodResults[issueNumber] = {
+                            bigSmallPrediction,
+                            predictedNumbers: `${num1}/${num2}`
+                        };
+                    }
+
+                    let { bigSmallPrediction, predictedNumbers } = periodResults[issueNumber];
+
+                    document.getElementById("result").innerHTML = `PERIOD: <span class="box period-box">${issueNumber}</span>`;
+                    document.getElementById("signal").innerHTML = `SIGNAL: <span class="box ${bigSmallPrediction.toLowerCase()}">${bigSmallPrediction}</span>`;
+                    document.getElementById("prediction").innerHTML = `NUMBERS: <span class="box number-box">${predictedNumbers}</span>`;
+                    document.getElementById("live-result").innerHTML = "✅ LIVE DATA UPDATED!";
+                } else {
+                    document.getElementById("live-result").innerHTML = "⚠️ ERROR FETCHING DATA!";
+                }
+            })
+            .catch(error => {
+                document.getElementById("live-result").innerHTML = "⚠️ NETWORK ERROR!";
+                console.error("API Fetch Error:", error);
+            });
+        }
+
+        // Auto update every 10 seconds
+        setInterval(fetchPrediction, 10000);
+        
+        function joinTelegram() {
+            window.open('https://t.me/+Cf07YPIthAthODM9', '_blank');
+        }
+
+        function openAmarClub() {
+            // This will open in the iframe
+            document.getElementById('amar-club-frame').src = 'https://amarclub.net/#/register?invitationCode=273611251854';
+        }
+        
+        // Enter key press for login
+        document.getElementById("password").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkLogin();
+            }
+        });
+
+        // Initial setup
+        document.getElementById("password").focus();
+    </script>
+
+</body>
+</html>
